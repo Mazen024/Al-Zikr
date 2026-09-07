@@ -1,5 +1,12 @@
-import React, { useMemo } from "react";
-import { View, Text, StyleSheet, Dimensions, Image } from "react-native";
+import React, { useCallback, useMemo } from "react";
+import {
+  Dimensions,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import theme from "../constants/root";
 
 const { width } = Dimensions.get("window");
@@ -7,97 +14,145 @@ const { width } = Dimensions.get("window");
 const toArabicDigits = (num) =>
   num.toString().replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 
-const QuranPage = React.memo(({ page, versesVisible, isDark }) => {
-  // Group consecutive ayahs from the same surah
-  const groupedAyahs = useMemo(() => {
-    const groups = [];
-    let currentGroup = null;
+const QuranPage = React.memo(
+  ({ page, versesVisible, isDark, onAyahLongPress }) => {
+    const groupedAyahs = useMemo(() => {
+      const groups = [];
+      let currentGroup = null;
 
-    page.ayahs.forEach((ayah) => {
-      if (!currentGroup || currentGroup.surahNumber !== ayah.surahNumber) {
-        currentGroup = {
-          surahNumber: ayah.surahNumber,
-          surahName: ayah.surahName,
-          revelationType: ayah.revelationType,
-          ayahs: [],
-        };
-        groups.push(currentGroup);
-      }
-      currentGroup.ayahs.push(ayah);
-    });
+      page.ayahs.forEach((ayah) => {
+        if (!currentGroup || currentGroup.surahNumber !== ayah.surahNumber) {
+          currentGroup = {
+            surahNumber: ayah.surahNumber,
+            surahName: ayah.surahName,
+            revelationType: ayah.revelationType,
+            ayahs: [],
+          };
+          groups.push(currentGroup);
+        }
+        currentGroup.ayahs.push(ayah);
+      });
 
-    return groups;
-  }, [page.ayahs]);
+      return groups;
+    }, [page.ayahs]);
 
-  return (
-    <View style={[styles.page, isDark && styles.darkPage]}>
-      <View style={styles.versesContainer}>
-        {groupedAyahs.map((group, groupIndex) => (
-          <View key={`group-${groupIndex}`}>
-            {group.ayahs[0].numberInSurah === 1 && (
-              <View style={styles.headerImageContainer}>
-                <Image
-                  source={require("../../assets/images/header.png")}
-                  style={styles.headerImage}
-                />
-                <Text style={styles.surahNameOverlay}>{group.surahName}</Text>
-              </View>
-            )}
-            {group.ayahs[0].numberInSurah === 1 &&
-              group.surahNumber !== 1 &&
-              group.surahNumber !== 9 && (
-                <View style={styles.bismillahContainer}>
-                  <Text style={styles.bismillah}>
-                    بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ
-                  </Text>
-                </View>
-              )}
+    const handleLongPress = useCallback(
+      (ayah, group) => {
+        onAyahLongPress?.(ayah, {
+          surahNumber: group.surahNumber,
+          surahName: group.surahName,
+        });
+      },
+      [onAyahLongPress],
+    );
 
-            <Text
-              style={[styles.verseText, isDark && styles.darkVerseText]}
-              selectable={false}
-              allowFontScaling={false}
-            >
-              {group.ayahs.map((ayah, index) => (
+    return (
+      <View style={[styles.page, isDark && styles.darkPage]}>
+        <View style={[styles.sheet, isDark && styles.darkSheet]}>
+          <ScrollView
+            style={styles.versesScroll}
+            contentContainerStyle={styles.versesContainer}
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled
+          >
+            {groupedAyahs.map((group, groupIndex) => (
+              <View key={`group-${groupIndex}`}>
+                {group.ayahs[0].numberInSurah === 1 && (
+                  <View style={styles.headerImageContainer}>
+                    <Image
+                      source={require("../../assets/images/header.png")}
+                      style={styles.headerImage}
+                    />
+                    <Text
+                      style={[
+                        styles.surahNameOverlay,
+                        isDark && styles.darkSurahNameOverlay,
+                      ]}
+                    >
+                      {group.surahName}
+                    </Text>
+                  </View>
+                )}
+                {group.ayahs[0].numberInSurah === 1 &&
+                  group.surahNumber !== 1 &&
+                  group.surahNumber !== 9 && (
+                    <View style={styles.bismillahContainer}>
+                      <Text
+                        style={[
+                          styles.bismillah,
+                          isDark && styles.darkBismillah,
+                        ]}
+                      >
+                        بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ
+                      </Text>
+                    </View>
+                  )}
+
                 <Text
-                  key={`${group.surahNumber}-${ayah.numberInSurah}`}
-                  style={versesVisible ? {} : styles.hiddenVerseText}
+                  style={[styles.verseText, isDark && styles.darkVerseText]}
+                  selectable={false}
+                  allowFontScaling={false}
                 >
-                  {ayah.text}
-                  <Text style={styles.verseNumber}>۝{toArabicDigits(ayah.numberInSurah)}</Text>
-                  {index < group.ayahs.length - 1 ? " " : ""}
+                  {group.ayahs.map((ayah) => (
+                    <Text
+                      key={`${group.surahNumber}-${ayah.numberInSurah}`}
+                      style={versesVisible ? {} : styles.hiddenVerseText}
+                      onLongPress={() => handleLongPress(ayah, group)}
+                      delayLongPress={400}
+                    >
+                      {ayah.text}
+                      <Text
+                        style={[
+                          styles.verseNumber,
+                          isDark && styles.darkVerseNumber,
+                        ]}
+                      >
+                        {" "}
+                        ۝{toArabicDigits(ayah.numberInSurah)}{" "}
+                      </Text>
+                    </Text>
+                  ))}
                 </Text>
-              ))}
-            </Text>
-          </View>
-        ))}
+              </View>
+            ))}
+          </ScrollView>
+        </View>
       </View>
-    </View>
-  );
-});
+    );
+  },
+);
 
 QuranPage.displayName = "QuranPage";
 
 const styles = StyleSheet.create({
   page: {
+    flex: 1,
     width: width,
-    justifyContent: "center",
-    paddingHorizontal: theme.Spacing.xs,
-    paddingVertical: theme.Spacing.sm,
-    backgroundColor: theme.Tcolors.quranbackground,
+    backgroundColor: "#FBF6ED",
   },
   darkPage: {
-    backgroundColor: theme.Tcolors.black,
+    backgroundColor: "#15130F",
+  },
+  sheet: {
+    flex: 1,
+    paddingHorizontal: theme.Spacing.sm,
+    borderWidth: 1,
+    borderColor: "#EAE1CC",
+  },
+  darkSheet: {
+    backgroundColor: "#1C1A15",
+    borderColor: "#2E2A21",
   },
   bismillahContainer: {
     alignItems: "center",
-    marginBottom: theme.Spacing.xs,
+    marginBottom: theme.Spacing.sm,
   },
   headerImageContainer: {
     width: "100%",
     position: "relative",
     alignItems: "center",
     justifyContent: "center",
+    marginBottom: theme.Spacing.xs,
   },
   headerImage: {
     resizeMode: "contain",
@@ -109,40 +164,52 @@ const styles = StyleSheet.create({
     position: "absolute",
     fontSize: 23,
     fontFamily: theme.Fonts.quranText,
-    color: "#1a4d2e",
+    color: theme.Tcolors.primaryDark,
     textAlign: "center",
     top: "50%",
     transform: [{ translateY: -15 }],
   },
+  darkSurahNameOverlay: {
+    color: theme.Tcolors.primaryLight,
+  },
   bismillah: {
     fontSize: 24,
     fontFamily: theme.Fonts.quranText,
-    color: "#1a4d2e",
+    color: theme.Tcolors.primaryDark,
     textAlign: "center",
+  },
+  darkBismillah: {
+    color: theme.Tcolors.primaryLight,
+  },
+  versesScroll: {
+    flex: 1,
   },
   versesContainer: {
-    flex: 1,
-    justifyContent: "center",
+    flexGrow: 1,
   },
   verseText: {
-    fontSize: 20,
-    // fontFamily: theme.Fonts.quranText,
-    color: theme.Tcolors.black,
-    letterSpacing: 0.3,
-    textAlign: "center",
-    lineHeight: 35,
+    fontSize: 22,
+    color: "#2B2620",
+    letterSpacing: 0.2,
+    textAlign: "justify",
+    lineHeight: 40,
     direction: "rtl",
   },
   darkVerseText: {
-    color: theme.Tcolors.white,
+    color: "#EDE6D6",
   },
   hiddenVerseText: {
     color: theme.Tcolors.transparent,
   },
   verseNumber: {
-    color: theme.Tcolors.primaryLight,
+    color: theme.Tcolors.ACCENT,
     fontFamily: theme.Fonts.amiriBold,
-    fontSize: 22,
+    fontSize: 16,
+    borderRadius: 10,
+    overflow: "hidden",
+  },
+  darkVerseNumber: {
+    color: theme.Tcolors.primaryLight,
   },
 });
 

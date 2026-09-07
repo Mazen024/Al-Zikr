@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Clipboard from "expo-clipboard";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Modal, StyleSheet, View } from "react-native";
@@ -6,6 +7,8 @@ import { useQuranPages } from "../../hooks/useQuranPages";
 import Elfehrest from "../components/Elfehrest";
 import QuranMenu from "../components/QuranMenu";
 import QuranSearch from "../components/search";
+import { Toast } from "../constants/homeConstants";
+import AyahActionsSheet from "./AyahActionsSheet";
 import QuranControls from "./QuranControls";
 import QuranHeader from "./QuranHeader";
 import QuranPager from "./QuranPager";
@@ -16,6 +19,7 @@ const STORAGE_KEYS = {
 };
 
 const Quran = () => {
+  const [toastVisible, setToastVisible] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [versesVisible, setVersesVisible] = useState(true);
   const [currentPage, setCurrentPage] = useState(0);
@@ -25,6 +29,8 @@ const Quran = () => {
   const [openIndexModal, setOpenIndexModal] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedAyah, setSelectedAyah] = useState(null);
+  const [openAyahActions, setOpenAyahActions] = useState(false);
   const flatListRef = useRef(null);
   const { pageBasedData, loading: pagesLoading } = useQuranPages();
   const { initialPage } = useLocalSearchParams();
@@ -160,6 +166,28 @@ const Quran = () => {
     }
   }, [pageMarked, safeScrollToIndex]);
 
+  const handleAyahLongPress = useCallback((ayah, surahInfo) => {
+    setSelectedAyah({ ...ayah, ...surahInfo });
+    setOpenAyahActions(true);
+  }, []);
+
+  const handleCloseAyahActions = useCallback(() => {
+    setOpenAyahActions(false);
+  }, []);
+
+  const handleCopyAyah = useCallback(async () => {
+    if (!selectedAyah) return;
+    await Clipboard.setStringAsync(selectedAyah.text);
+    setOpenAyahActions(false);
+    setToastVisible(true);
+  }, [selectedAyah]);
+
+  const handleTafsirAyah = useCallback(() => {
+    if (!selectedAyah) return;
+    setOpenAyahActions(false);
+    // TODO: navigate to / open tafsir view for selectedAyah
+  }, [selectedAyah]);
+
   return (
     <>
       <View style={[styles.container, isDark && styles.containerDark]}>
@@ -204,6 +232,7 @@ const Quran = () => {
               versesVisible={versesVisible}
               isDark={isDark}
               initialScrollIndex={startIndex}
+              onAyahLongPress={handleAyahLongPress}
             />
           ) : (
             <View
@@ -251,6 +280,21 @@ const Quran = () => {
             }}
           />
         </Modal>
+
+        <AyahActionsSheet
+          visible={openAyahActions}
+          ayah={selectedAyah}
+          surahName={selectedAyah?.surahName}
+          isDark={isDark}
+          onClose={handleCloseAyahActions}
+          onCopy={handleCopyAyah}
+          onTafsir={handleTafsirAyah}
+        />
+        <Toast
+          visible={toastVisible}
+          message="تم النسخ"
+          onDismiss={() => setToastVisible(false)}
+        />
       </View>
     </>
   );

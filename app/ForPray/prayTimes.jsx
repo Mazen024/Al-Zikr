@@ -45,6 +45,12 @@ const PRAYERS = [
   { key: "Lastthird", label: "الثلث الأخير" },
 ];
 
+function timeToMinutes(t) {
+  if (!t) return Infinity;
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+
 function PrayerRow({ name, time, isNext, index, isTomorrow }) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(16)).current;
@@ -160,6 +166,17 @@ export default function PrayTimes() {
     (prayer) => prayer.key === nextPrayer?.name,
   );
 
+  const NIGHT_KEYS = ["Midnight", "Lastthird"];
+
+  const sortedPrayers = [...PRAYERS].sort((a, b) => {
+    const aNight = NIGHT_KEYS.includes(a.key);
+    const bNight = NIGHT_KEYS.includes(b.key);
+    if (aNight !== bNight) return aNight ? 1 : -1;
+    return (
+      timeToMinutes(prayerTimes?.[a.key]) - timeToMinutes(prayerTimes?.[b.key])
+    );
+  });
+
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
@@ -226,7 +243,7 @@ export default function PrayTimes() {
         </LinearGradient>
 
         <View style={styles.list}>
-          {PRAYERS.map((name, i) => (
+          {sortedPrayers.map((name, i) => (
             <React.Fragment key={name.key}>
               <PrayerRow
                 name={name.key}
@@ -275,8 +292,8 @@ const styles = StyleSheet.create({
   retryText: { color: root.Tcolors.ACCENT, fontSize: 14 },
 
   hero: {
-    paddingTop: 56,
-    paddingBottom: 36,
+    paddingTop: 26,
+    paddingBottom: 26,
     paddingHorizontal: 20,
     overflow: "hidden",
   },
@@ -324,7 +341,7 @@ const styles = StyleSheet.create({
 
   nextBlock: {},
   nextPray: {
-    direction: "rtl"
+    direction: "rtl",
   },
   nextLabel: {
     fontSize: 14,

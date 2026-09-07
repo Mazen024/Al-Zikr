@@ -7,7 +7,14 @@ const { width } = Dimensions.get("window");
 const QuranPager = React.memo(
   forwardRef(
     (
-      { data, onPageChange, versesVisible, isDark, initialScrollIndex },
+      {
+        data,
+        onPageChange,
+        versesVisible,
+        isDark,
+        initialScrollIndex,
+        onAyahLongPress,
+      },
       ref,
     ) => {
       const internalRef = useRef(null);
@@ -20,10 +27,11 @@ const QuranPager = React.memo(
               page={page}
               versesVisible={versesVisible}
               isDark={isDark}
+              onAyahLongPress={onAyahLongPress}
             />
           );
         },
-        [versesVisible, isDark],
+        [versesVisible, isDark, onAyahLongPress],
       );
 
       const onViewableItemsChanged = useRef(({ viewableItems }) => {

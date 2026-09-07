@@ -14,6 +14,66 @@ const { width } = Dimensions.get("window");
 
 const { Fonts, FontSizes, Spacing, BorderRadius, Tcolors } = root;
 
+export function Toast({ visible, message, onDismiss }) {
+  const translateY = useRef(new Animated.Value(200)).current;
+  const opacity = useRef(new Animated.Value(0)).current;
+  const hideTimer = useRef(null);
+
+  useEffect(() => {
+    if (visible) {
+      Animated.parallel([
+        Animated.spring(translateY, {
+          toValue: 0,
+          tension: 70,
+          friction: 12,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 220,
+          useNativeDriver: true,
+        }),
+      ]).start();
+
+      hideTimer.current = setTimeout(() => {
+        onDismiss?.();
+      }, 1500);
+    } else {
+      Animated.parallel([
+        Animated.timing(translateY, {
+          toValue: 200,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacity, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+
+    return () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    };
+  }, [visible, translateY, opacity, onDismiss]);
+
+  if (!visible) return null;
+
+  return (
+    <Animated.View
+      style={[styles.bannerT, { transform: [{ translateY }], opacity }]}
+      pointerEvents="box-none"
+    >
+      <View style={styles.bannerInnerT}>
+        <View style={styles.bannerTextT}>
+          <Text style={styles.bannerTitleT}>{message}</Text>
+        </View>
+      </View>
+    </Animated.View>
+  );
+}
+
 export function ErrorBanner({ error, onDismiss, onRetry }) {
   const translateY = useRef(new Animated.Value(-80)).current;
   const opacity = useRef(new Animated.Value(0)).current;
@@ -160,6 +220,34 @@ const styles = StyleSheet.create({
   bannerClose: {
     padding: 2,
     flexShrink: 0,
+  },
+
+  ///Toast styles
+
+  bannerT: {
+    position: "absolute",
+    bottom: 100,
+    left: Spacing.xl,
+    right: Spacing.xl,
+    alignItems: "center",
+    zIndex: 99,
+  },
+  bannerInnerT: {
+    backgroundColor: "#0c1520",
+    borderWidth: 1,
+    borderColor: "rgba(78, 202, 139, 0.35)",
+    borderRadius: BorderRadius.lg,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+  },
+  bannerTextT: {
+    alignItems: "center",
+  },
+  bannerTitleT: {
+    fontFamily: Fonts.cairoBold,
+    fontSize: FontSizes.small + 1,
+    color: Tcolors.ACCENT,
+    textAlign: "center",
   },
 });
 

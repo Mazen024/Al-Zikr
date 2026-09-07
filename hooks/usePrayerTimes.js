@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const PRAYERS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
 const getCacheKey = (methodId) => `prayer_cache_${methodId}`;
 const LOCATION_KEY = "prayer_location";
 
