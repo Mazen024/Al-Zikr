@@ -8,11 +8,11 @@ A React Native app for the Quran, prayer times, adhkar and hadith — built to w
 
 | Home | Prayer times | Qibla |
 |:---:|:---:|:---:|
-| <img src="screenshots/01-home.png" width="220"> | <img src="screenshots/02-prayer-times.png" width="220"> | <img src="screenshots/03-qibla.png" width="220"> |
+| <img src="01-home.png" width="220"> | <img src="02-prayer-times.png" width="220"> | <img src="03-qibla.png" width="220"> |
 
 | Adhkar | Hadith library | Reading |
 |:---:|:---:|:---:|
-| <img src="screenshots/04-adhkar.png" width="220"> | <img src="screenshots/05-hadith-books.png" width="220"> | <img src="screenshots/06-reading.png" width="220"> |
+| <img src="04-adhkar.png" width="220"> | <img src="05-hadith-books.png" width="220"> | <img src="06-reading.png" width="220"> |
 
 ## Features
 
