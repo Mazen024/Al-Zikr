@@ -2,7 +2,6 @@
 
 A React Native app for the Quran, prayer times, adhkar and hadith — built to work fully offline.
 
-![demo](PUT-YOUR-DEMO-VIDEO-OR-GIF-LINK-HERE)
 
 ## Screenshots
 
